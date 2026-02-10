@@ -1,0 +1,102 @@
+tester del Mini Forth de #7990
+
+Setup:
+>>> from forth import interpret
+
+
+Prova les prioritats basiques d'aritmetica (postfixa):
+>>> interpret('1 2 + 3 * .')
+9
+>>> interpret('3 1 2 + * .')
+9
+
+Test divisio entera i mod:
+>>> interpret('13 3 / .')
+4
+>>> interpret('13 3 mod .')
+1
+
+test negatius i logica booleana:
+>>> interpret('-5 abs .')
+Error: Unknown word 'abs'
+>>> interpret('-5 0 < .')
+-1
+>>> interpret('-5 0 > .')
+0
+
+DIFERENTS TESTS DE GESTIÓ DE PILA
+
+Test 2swap ( a b c d -- c d a b ):
+>>> interpret('1 2 3 4 2swap .s')
+[3, 4, 1, 2]
+
+Test 2over ( a b c d -- a b c d a b ):
+>>> interpret('1 2 3 4 2drop 2drop') 
+>>> interpret('1 2 3 4 2over .s')
+[1, 2, 3, 4, 1, 2]
+
+Test rot ( a b c -- b c a ):
+>>> interpret('1 2 3 rot .s')
+[2, 3, 1]
+
+Test de combinacions:
+>>> interpret('1 2 3 swap drop .')
+3
+
+
+Test if/else:
+>>> code = """
+... : signo 
+...   dup 0 < if drop -1 
+...   else 0 > if 1 else 0 endif endif ;
+... -5 signo .
+... 5 signo .
+... 0 signo .
+... """
+>>> interpret(code)
+-1
+1
+0
+
+
+Algoritme complexe de càluc de MCD:
+
+>>> code = """
+... : mcd
+...   dup 0 = if drop 
+...   else swap over mod recurse endif ;
+... 60 24 mcd .
+... 1071 462 mcd .
+... """
+>>> interpret(code)
+12
+21
+
+
+Test de comentaris:
+>>> interpret('10 ( ignorar esto ) 20 + .')
+30
+
+
+Test redefinir nom de funcions:
+>>> interpret(': val 1 ; val . : val 2 ; val .')
+1
+2
+
+GESTIÓ D'ERRORS
+Test stack underflow:
+>>> interpret('drop')
+Error: pila buida!
+
+>>> interpret('1 2rot')
+Error: Unknown word '2rot'
+>>> interpret('1 rot')
+Error: pila buida!
+
+Test divisio per zero:
+>>> interpret('5 0 /')
+Division by zero
+
+Test unknown word:
+>>> interpret('hola')
+Error: Unknown word 'hola'
